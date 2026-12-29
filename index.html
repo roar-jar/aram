@@ -805,43 +805,41 @@
       color: var(--ink);
     }
 
-    .cal-agenda {
+    .cal-courses {
       list-style: none;
       margin: 0;
       padding: 0;
-    }
-
-    .cal-agenda li {
       display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 12px;
-      padding: 10px 4px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cal-agenda li:last-child {
-      border-bottom: 0;
-    }
-
-    .cal-agenda-date {
-      font-size: 0.82rem;
-      color: var(--ink-secondary);
-      padding-top: 4px;
-    }
-
-    .cal-agenda-item {
-      display: flex;
       gap: 10px;
-      align-items: baseline;
-      font-size: 0.86rem;
-      padding: 4px 8px;
-      margin-bottom: 3px;
-      border-radius: 6px;
     }
 
-    .cal-agenda-time {
+    .cal-course {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .cal-course.ended {
+      opacity: 0.55;
+    }
+
+    .cal-course-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    .cal-course-status {
       flex-shrink: 0;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .cal-course-meta {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      opacity: 0.85;
     }
 
     @media (max-width: 720px) {
@@ -857,10 +855,6 @@
         padding: 0;
       }
 
-      .cal-agenda li {
-        grid-template-columns: 1fr;
-        gap: 4px;
-      }
     }
 
     .calendar-side {
@@ -2669,25 +2663,64 @@
       return html + "</div>";
     }
 
-    function renderAgenda(byDay) {
-      const days = Object.keys(byDay).filter((d) => d.startsWith(calMonth)).sort();
-      if (!days.length) return '<p class="cal-empty">이 달에는 표시할 강의·출강 일정이 없습니다.</p>';
-      return '<ul class="cal-agenda">' + days.map((iso) => {
-        const [y, m, d] = iso.split("-").map(Number);
-        const wd = CAL_WEEKDAYS[new Date(y, m - 1, d).getDay()];
-        const items = byDay[iso].map((ev) => `
-              <div class="cal-agenda-item ${tagClass(eventTag(ev))}">
-                <span class="mono cal-agenda-time">${eventTime(ev)}</span>
-                <span>${escapeHtml(ev.title)}</span>
-              </div>`).join("");
-        return `<li><div class="cal-agenda-date mono">${m}.${pad2(d)} (${wd})</div><div>${items}</div></li>`;
-      }).join("") + "</ul>";
+    // 목록 보기: 날짜별이 아니라 잡혀 있는 강의 일정(과정) 단위로 묶어 보여 준다
+    function courseName(title) {
+      return title.replace(/\s*\d+\s*일차.*$/, "").trim();
+    }
+
+    function renderAgenda() {
+      const groups = {};
+      scheduleEvents.forEach((ev) => {
+        const name = courseName(ev.title);
+        (groups[name] = groups[name] || []).push(ev);
+      });
+      const names = Object.keys(groups);
+      if (!names.length) return '<p class="cal-empty">표시할 강의·출강 일정이 없습니다.</p>';
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      const fmt = (iso) => `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
+      const rows = names.map((name) => {
+        const list = groups[name];
+        const first = list.reduce((mn, ev) => (ev.start.slice(0, 10) < mn ? ev.start.slice(0, 10) : mn), "9999-12-31");
+        const last = list.reduce((mx, ev) => {
+          const d = (ev.allDay ? ev.end : ev.start).slice(0, 10);
+          return d > mx ? d : mx;
+        }, "0000-01-01");
+        const days = new Set(list.map((ev) => ev.start.slice(0, 10))).size;
+        const timeCount = {};
+        list.forEach((ev) => {
+          const k = eventTime(ev);
+          timeCount[k] = (timeCount[k] || 0) + 1;
+        });
+        const mainTime = Object.keys(timeCount).sort((x, y) => timeCount[y] - timeCount[x])[0];
+        const wds = [...new Set(list.map((ev) => {
+          const [y, m, d] = ev.start.slice(0, 10).split("-").map(Number);
+          return new Date(y, m - 1, d).getDay();
+        }))].sort((x, y) => ((x + 6) % 7) - ((y + 6) % 7)).map((i) => CAL_WEEKDAYS[i]).join("·");
+        const status = last < todayIso ? "종료" : first > todayIso ? "예정" : "진행 중";
+        return { name, first, last, days, mainTime, wds, status, mixed: Object.keys(timeCount).length > 1 };
+      }).sort((x, y) => (x.first < y.first ? -1 : x.first > y.first ? 1 : 0));
+
+      return '<ul class="cal-courses">' + rows.map((r) => `
+            <li class="cal-course ${tagClass(eventTag({ title: r.name }))}${r.status === "종료" ? " ended" : ""}">
+              <div class="cal-course-head">
+                <strong>${escapeHtml(r.name)}</strong>
+                <span class="cal-course-status">${r.status}</span>
+              </div>
+              <div class="cal-course-meta mono">
+                ${r.first === r.last ? fmt(r.first) : `${fmt(r.first)} ~ ${fmt(r.last)}`}
+                · ${r.wds} · ${r.mainTime}${r.mixed ? " 외" : ""} · 총 ${r.days}일
+              </div>
+            </li>`).join("") + "</ul>";
     }
 
     function renderCalendar() {
       const body = document.getElementById("calBody");
       const [y, m] = calMonth.split("-").map(Number);
-      document.getElementById("calMonthLabel").textContent = `${y}년 ${m}월`;
+      const isList = currentCalMode === "AGENDA";
+      document.getElementById("calMonthLabel").textContent = isList ? "잡혀 있는 강의 일정" : `${y}년 ${m}월`;
+      document.getElementById("calPrev").hidden = isList;
+      document.getElementById("calNext").hidden = isList;
       document.getElementById("calPrev").disabled = calMonth <= SCHEDULE_FIRST_MONTH;
       document.getElementById("calNext").disabled = calMonth >= calLastMonth;
       document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === currentCalMode));
@@ -2696,8 +2729,7 @@
         body.innerHTML = '<p class="cal-empty">일정을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';
         return;
       }
-      const byDay = eventsByDay();
-      body.innerHTML = currentCalMode === "AGENDA" ? renderAgenda(byDay) : renderMonthGrid(byDay);
+      body.innerHTML = isList ? renderAgenda() : renderMonthGrid(eventsByDay());
     }
 
     document.querySelectorAll(".view-btn").forEach((btn) => {

@@ -3,6 +3,7 @@
 공개 규칙
 - START_DATE(2026-12-01) 이후 일정만 내보낸다.
 - 제목이 "[기관]"으로 시작하는 일정만 내보낸다. 태그가 없는 일정은 개인 일정으로 보고 뺀다.
+- EXCLUDE에 적은 일정은 태그가 있어도 뺀다.
 - 제목, 시작, 종료만 내보낸다. 설명, 장소, 참석자는 내보내지 않는다.
 
 입력
@@ -24,6 +25,8 @@ KST = ZoneInfo("Asia/Seoul")
 START_DATE = dt.date(2026, 12, 1)
 MONTHS_AHEAD = 12
 TAG = re.compile(r"^\s*\[[^\]]+\]")
+# 태그가 있어도 공개하지 않을 일정. 제목에 이 글자가 들어 있으면 뺀다
+EXCLUDE = ["[잇츠스터디] 결과공유회"]
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "schedule.json")
 
 
@@ -50,7 +53,7 @@ def main() -> None:
         if str(ev.get("STATUS", "")).upper() == "CANCELLED":
             continue
         title = " ".join(str(ev.get("SUMMARY", "")).split())
-        if not TAG.match(title):
+        if not TAG.match(title) or any(x in title for x in EXCLUDE):
             continue
         start = ev["DTSTART"].dt
         end = ev["DTEND"].dt if ev.get("DTEND") else start
