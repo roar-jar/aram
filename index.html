@@ -695,6 +695,174 @@
       display: block;
     }
 
+    /* 강의 일정 달력 */
+    .cal-nav {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .cal-nav:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .cal-month {
+      min-width: 108px;
+      text-align: center;
+      font-size: 0.98rem;
+    }
+
+    .cal-body {
+      padding: 14px;
+    }
+
+    .cal-empty {
+      padding: 48px 12px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+
+    .cal-weekday {
+      padding: 6px 0;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-cell {
+      min-height: 96px;
+      padding: 5px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .cal-cell.blank {
+      background: var(--surface-muted);
+    }
+
+    .cal-daynum {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-bottom: 3px;
+    }
+
+    .cal-cell.today .cal-daynum {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cal-chip {
+      font-size: 0.68rem;
+      line-height: 1.35;
+      max-height: 2.7em;
+      padding: 0 5px;
+      margin-bottom: 2px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      word-break: break-all;
+    }
+
+    .cal-more {
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+    }
+
+    .tag-0 {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .tag-1 {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-2 {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .cal-agenda {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cal-agenda li {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-agenda li:last-child {
+      border-bottom: 0;
+    }
+
+    .cal-agenda-date {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      padding-top: 4px;
+    }
+
+    .cal-agenda-item {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 0.86rem;
+      padding: 4px 8px;
+      margin-bottom: 3px;
+      border-radius: 6px;
+    }
+
+    .cal-agenda-time {
+      flex-shrink: 0;
+      font-size: 0.76rem;
+    }
+
+    @media (max-width: 720px) {
+      .cal-cell {
+        min-height: 58px;
+        padding: 3px;
+      }
+
+      .cal-chip {
+        display: block;
+        font-size: 0;
+        height: 5px;
+        padding: 0;
+      }
+
+      .cal-agenda li {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
     .calendar-side {
       display: flex;
       flex-direction: column;
@@ -1694,7 +1862,7 @@
             <span class="section-kicker">LIVE SCHEDULE</span>
             <h2 class="section-title">강의 및 업무 일정 열람</h2>
             <p class="section-desc">
-              <span class="mono">aramjung13@gmail.com</span> Google 캘린더와 연동되어 실시간 강의·출강 일정을 확인할 수 있습니다.
+              Google 캘린더에서 불러온 강의·출강 일정입니다. 2026년 12월 일정부터 볼 수 있습니다.
             </p>
           </div>
           <a href="#contact" class="btn btn-secondary">출강 가능 일정 문의하기</a>
@@ -1704,54 +1872,21 @@
           <div class="calendar-card">
             <div class="calendar-toolbar">
               <div class="calendar-meta">
-                <span class="status-pill" id="calStatusPill">
-                  <span class="status-dot"></span>
-                  <span id="calStatusText">캘린더 연동됨</span>
-                </span>
-                <span class="mono" id="calAccountLabel" style="font-size: 0.78rem;">aramjung13@gmail.com</span>
+                <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달">‹</button>
+                <strong class="cal-month mono" id="calMonthLabel" aria-live="polite"></strong>
+                <button type="button" class="cal-nav" id="calNext" aria-label="다음 달">›</button>
               </div>
 
               <div class="calendar-controls">
                 <div class="view-switcher" role="group" aria-label="캘린더 보기 전환">
                   <button type="button" class="view-btn active" data-mode="MONTH">월간</button>
-                  <button type="button" class="view-btn" data-mode="WEEK">주간</button>
                   <button type="button" class="view-btn" data-mode="AGENDA">목록</button>
                 </div>
-                <button type="button" class="btn btn-ghost" id="toggleCalSetup" hidden>work 캘린더 ID 설정</button>
               </div>
             </div>
 
-            <!-- Interactive Setup Panel for Secondary "work" Calendar ID -->
-            <div class="calendar-setup-panel" id="calSetupPanel" hidden>
-              <div class="setup-title">Google 캘린더 &lsquo;work&rsquo; 보조 캘린더 연동 방법</div>
-              <ol class="setup-steps">
-                <li>Google 캘린더(<span class="mono">aramjung13@gmail.com</span>)에서 왼쪽 <strong>work</strong> 캘린더 옆 <strong>⋮ → 설정 및 공유</strong>로 이동합니다.</li>
-                <li><strong>일정의 액세스 권한</strong>에서 <em>공개 사용 설정</em>을 체크합니다. (외부 노출 최소화 시 <em>&lsquo;일정만 보기(한가함/바쁨)&rsquo;</em> 권장)</li>
-                <li>아래쪽 <strong>캘린더 통합 → 캘린더 ID</strong>(<span class="mono">xxxx@group.calendar.google.com</span>)를 복사해 아래에 입력하거나, HTML 코드 상단의 <span class="mono">WORK_CALENDAR_ID</span>에 고정 반영하세요.</li>
-              </ol>
-              <form class="setup-form" id="calSetupForm">
-                <input
-                  type="text"
-                  id="calIdInput"
-                  class="setup-input"
-                  placeholder="예: c_1234567890abcdef@group.calendar.google.com"
-                  aria-label="Google work 캘린더 ID"
-                />
-                <button type="submit" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.85rem;">적용하기</button>
-                <button type="button" class="btn btn-ghost" id="resetCalId">기본값으로</button>
-              </form>
-              <p class="setup-hint" id="setupHintText">
-                ※ 현재 입력한 ID는 이 브라우저에 즉시 저장되어 미리보기할 수 있으며, 배포 시 HTML 파일 내 <code class="mono">WORK_CALENDAR_ID</code> 상수에 붙여넣으면 모든 방문자에게 동일하게 보입니다.
-              </p>
-            </div>
-
-            <div class="calendar-frame-wrap">
-              <iframe
-                id="googleCalendarFrame"
-                title="정아람 강사 work 강의 일정 캘린더"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-              ></iframe>
+            <div class="cal-body" id="calBody">
+              <p class="cal-empty">일정을 불러오는 중입니다.</p>
             </div>
           </div>
 
@@ -1782,6 +1917,7 @@
               <h3>일정 열람 안내</h3>
               <ul class="guide-list">
                 <li>표시 기준 시간대는 <strong>한국 표준시(KST, Asia/Seoul)</strong>입니다.</li>
+                <li>기관명이 붙은 강의·출강 일정만 표시하며, 개인 일정은 표시하지 않습니다.</li>
                 <li><strong>2027년 3월 말</strong>까지는 주강사 과정이 진행되고, 그동안은 <strong>주말</strong> 일정이 가능합니다. <strong>4월부터</strong>는 풀타임 일정도 가능합니다.</li>
                 <li>비어 있는 날짜라도 사전 협의 중인 일정이 있을 수 있어 이메일 문의를 권장합니다.</li>
                 <li>정규 부트캠프, 기업 맞춤형 AX 특강, AI PBL 기술자문 및 해커톤 심사가 가능합니다.</li>
@@ -2102,22 +2238,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /**
-     * =========================================================================
-     * [Google 캘린더 'work' 연동 설정]
-     * Google 캘린더(aramjung13@gmail.com)의 보조 캘린더인 'work' 캘린더는
-     * 고유 ID(예: c_xxxxxxxxxxxx@group.calendar.google.com)를 가집니다.
-     *
-     * 아래 WORK_CALENDAR_ID 값을 'work' 캘린더의 실제 캘린더 ID로 교체하면
-     * 별도 설정 없이 모든 방문자에게 'work' 캘린더가 바로 표시됩니다.
-     * (비워두거나 기본값일 경우 aramjung13@gmail.com 기본 캘린더로 로드됩니다.)
-     * =========================================================================
-     */
-    const DEFAULT_PRIMARY_CALENDAR = "aramjung13@gmail.com";
-    const WORK_CALENDAR_ID = "aramjung13@gmail.com"; // 고정: 강의 일정 캘린더 (브라우저 저장값으로 바뀌지 않는다)
-    // 캘린더를 처음 열 때 보여 줄 기간 (시작일/종료일). 2026년 12월부터 보이게 한다
-    const CALENDAR_START_RANGE = "20261201/20261231";
-    const CALENDAR_STORAGE_KEY = "aramjung_work_calendar_id";
+    // 강의 일정: scripts/build_schedule.py가 Google 캘린더에서 골라 만든 data/schedule.json을 읽는다
+    const SCHEDULE_URL = "data/schedule.json";
+    const SCHEDULE_FIRST_MONTH = "2026-12"; // 이 달보다 앞은 보여 주지 않는다
 
     // 강의 및 멘토링 이력 데이터 (PDF 기준 전체 반영)
     const LECTURE_DATA = [
@@ -2466,96 +2589,152 @@
       avatarFallback.style.display = "block";
     });
 
-    // Google Calendar 'work' 연동 로직
-    let currentCalMode = "MONTH";
+    // 강의 일정 달력
+    let currentCalMode = window.matchMedia("(max-width: 720px)").matches ? "AGENDA" : "MONTH";
+    let scheduleEvents = null; // null: 불러오는 중, false: 실패
+    let calMonth = SCHEDULE_FIRST_MONTH; // "YYYY-MM"
+    let calLastMonth = SCHEDULE_FIRST_MONTH;
+    const CAL_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
-    function getActiveCalendarId() {
-      if (WORK_CALENDAR_ID && WORK_CALENDAR_ID.trim()) return WORK_CALENDAR_ID.trim();
-      return DEFAULT_PRIMARY_CALENDAR;
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
-    function isWorkIdConfigured() {
-      return Boolean(WORK_CALENDAR_ID && WORK_CALENDAR_ID.trim());
+    function pad2(n) {
+      return String(n).padStart(2, "0");
     }
 
-    function buildCalendarEmbedUrl(calId, mode) {
-      const params = new URLSearchParams({
-        src: calId,
-        dates: CALENDAR_START_RANGE,
-        ctz: "Asia/Seoul",
-        hl: "ko",
-        mode: mode,
-        showTitle: "0",
-        showPrint: "0",
-        showTabs: "0",
-        showCalendars: "0",
-        showTz: "0",
-        wkst: "1",
-        bgcolor: "#ffffff"
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    }
+
+    function addDays(iso, n) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const x = new Date(y, m - 1, d + n);
+      return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+    }
+
+    // 일정을 날짜별로 펼친다(여러 날에 걸친 종일 일정은 날마다 넣는다)
+    function eventsByDay() {
+      const map = {};
+      scheduleEvents.forEach((ev) => {
+        const first = ev.start.slice(0, 10);
+        const last = ev.allDay ? ev.end.slice(0, 10) : first;
+        for (let day = first, i = 0; day <= last && i < 60; day = addDays(day, 1), i++) {
+          (map[day] = map[day] || []).push(ev);
+        }
       });
-      return `https://calendar.google.com/calendar/embed?${params.toString()}`;
+      return map;
+    }
+
+    function eventTag(ev) {
+      const m = ev.title.match(/^\s*\[([^\]]+)\]/);
+      return m ? m[1] : "";
+    }
+
+    function eventTime(ev) {
+      return ev.allDay ? "종일" : `${ev.start.slice(11)}~${ev.end.slice(11)}`;
+    }
+
+    function tagClass(tag) {
+      let h = 0;
+      for (const ch of tag) h = (h * 31 + ch.codePointAt(0)) % 3;
+      return `tag-${h}`;
+    }
+
+    function renderMonthGrid(byDay) {
+      const [y, m] = calMonth.split("-").map(Number);
+      const startOffset = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      let html = '<div class="cal-grid">' + CAL_WEEKDAYS.map((w) => `<div class="cal-weekday">${w}</div>`).join("");
+      for (let i = 0; i < startOffset; i++) html += '<div class="cal-cell blank"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calMonth}-${pad2(d)}`;
+        const list = byDay[iso] || [];
+        const chips = list.slice(0, 3).map((ev) => `
+              <div class="cal-chip ${tagClass(eventTag(ev))}" title="${escapeHtml(eventTime(ev) + " " + ev.title)}">
+                <span class="mono">${ev.allDay ? "종일" : ev.start.slice(11)}</span> ${escapeHtml(ev.title)}
+              </div>`).join("");
+        const more = list.length > 3 ? `<div class="cal-more">외 ${list.length - 3}건</div>` : "";
+        html += `<div class="cal-cell${iso === todayIso ? " today" : ""}${list.length ? " has-events" : ""}">
+              <div class="cal-daynum mono">${d}</div>${chips}${more}
+            </div>`;
+      }
+      const tail = (7 - ((startOffset + daysInMonth) % 7)) % 7;
+      for (let i = 0; i < tail; i++) html += '<div class="cal-cell blank"></div>';
+      return html + "</div>";
+    }
+
+    function renderAgenda(byDay) {
+      const days = Object.keys(byDay).filter((d) => d.startsWith(calMonth)).sort();
+      if (!days.length) return '<p class="cal-empty">이 달에는 표시할 강의·출강 일정이 없습니다.</p>';
+      return '<ul class="cal-agenda">' + days.map((iso) => {
+        const [y, m, d] = iso.split("-").map(Number);
+        const wd = CAL_WEEKDAYS[new Date(y, m - 1, d).getDay()];
+        const items = byDay[iso].map((ev) => `
+              <div class="cal-agenda-item ${tagClass(eventTag(ev))}">
+                <span class="mono cal-agenda-time">${eventTime(ev)}</span>
+                <span>${escapeHtml(ev.title)}</span>
+              </div>`).join("");
+        return `<li><div class="cal-agenda-date mono">${m}.${pad2(d)} (${wd})</div><div>${items}</div></li>`;
+      }).join("") + "</ul>";
     }
 
     function renderCalendar() {
-      const calId = getActiveCalendarId();
-      const configured = isWorkIdConfigured();
-      const frame = document.getElementById("googleCalendarFrame");
-      const statusPill = document.getElementById("calStatusPill");
-      const statusText = document.getElementById("calStatusText");
-      const accountLabel = document.getElementById("calAccountLabel");
-
-      frame.src = buildCalendarEmbedUrl(calId, currentCalMode);
-
-      if (configured) {
-        statusPill.classList.remove("needs-setup");
-        statusText.textContent = "캘린더 연동됨";
-        accountLabel.textContent = calId.length > 36 ? calId.slice(0, 18) + "…" + calId.slice(-14) : calId;
-      } else {
-        statusPill.classList.add("needs-setup");
-        statusText.textContent = "work 캘린더 ID 입력 필요 (기본 캘린더 표시 중)";
-        accountLabel.textContent = "aramjung13@gmail.com";
+      const body = document.getElementById("calBody");
+      const [y, m] = calMonth.split("-").map(Number);
+      document.getElementById("calMonthLabel").textContent = `${y}년 ${m}월`;
+      document.getElementById("calPrev").disabled = calMonth <= SCHEDULE_FIRST_MONTH;
+      document.getElementById("calNext").disabled = calMonth >= calLastMonth;
+      document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === currentCalMode));
+      if (scheduleEvents === null) return;
+      if (scheduleEvents === false) {
+        body.innerHTML = '<p class="cal-empty">일정을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';
+        return;
       }
+      const byDay = eventsByDay();
+      body.innerHTML = currentCalMode === "AGENDA" ? renderAgenda(byDay) : renderMonthGrid(byDay);
     }
 
     document.querySelectorAll(".view-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
         currentCalMode = btn.dataset.mode;
         renderCalendar();
       });
     });
 
-    const calSetupPanel = document.getElementById("calSetupPanel");
-    const calIdInput = document.getElementById("calIdInput");
-
-    document.getElementById("toggleCalSetup").addEventListener("click", () => {
-      calSetupPanel.classList.toggle("open");
-      if (calSetupPanel.classList.contains("open")) {
-        calIdInput.value = localStorage.getItem(CALENDAR_STORAGE_KEY) || WORK_CALENDAR_ID || "";
-        calIdInput.focus();
-      }
-    });
-
-    document.getElementById("calSetupForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = calIdInput.value.trim();
-      if (!val) {
-        showToast("work 캘린더 ID를 입력해 주세요.");
-        return;
-      }
-      localStorage.setItem(CALENDAR_STORAGE_KEY, val);
+    document.getElementById("calPrev").addEventListener("click", () => {
+      if (calMonth > SCHEDULE_FIRST_MONTH) calMonth = shiftMonth(calMonth, -1);
       renderCalendar();
-      calSetupPanel.classList.remove("open");
-      showToast("work 캘린더 ID가 적용되었습니다.");
     });
 
-    document.getElementById("resetCalId").addEventListener("click", () => {
-      localStorage.removeItem(CALENDAR_STORAGE_KEY);
-      calIdInput.value = "";
+    document.getElementById("calNext").addEventListener("click", () => {
+      if (calMonth < calLastMonth) calMonth = shiftMonth(calMonth, 1);
       renderCalendar();
-      showToast("기본 설정으로 초기화되었습니다.");
     });
+
+    fetch(SCHEDULE_URL, { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      })
+      .then((data) => {
+        scheduleEvents = data.events.filter((ev) => ev.start.slice(0, 7) >= SCHEDULE_FIRST_MONTH);
+        const now = new Date();
+        const thisMonth = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+        const lastEventMonth = scheduleEvents.reduce((mx, ev) => (ev.start.slice(0, 7) > mx ? ev.start.slice(0, 7) : mx), SCHEDULE_FIRST_MONTH);
+        calLastMonth = shiftMonth(lastEventMonth > thisMonth ? lastEventMonth : thisMonth, 1);
+        calMonth = thisMonth > SCHEDULE_FIRST_MONTH ? thisMonth : SCHEDULE_FIRST_MONTH;
+        renderCalendar();
+      })
+      .catch(() => {
+        scheduleEvents = false;
+        renderCalendar();
+      });
 
     // 강의·멘토링 렌더링 및 필터
     let currentFilter = "all";
