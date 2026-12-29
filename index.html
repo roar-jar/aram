@@ -2111,6 +2111,8 @@
      */
     const DEFAULT_PRIMARY_CALENDAR = "aramjung13@gmail.com";
     const WORK_CALENDAR_ID = "aramjung13@gmail.com"; // 고정: 강의 일정 캘린더 (브라우저 저장값으로 바뀌지 않는다)
+    // 캘린더를 처음 열 때 보여 줄 기간 (시작일/종료일). 2026년 12월부터 보이게 한다
+    const CALENDAR_START_RANGE = "20261201/20261231";
     const CALENDAR_STORAGE_KEY = "aramjung_work_calendar_id";
 
     // 강의 및 멘토링 이력 데이터 (PDF 기준 전체 반영)
@@ -2475,6 +2477,7 @@
     function buildCalendarEmbedUrl(calId, mode) {
       const params = new URLSearchParams({
         src: calId,
+        dates: CALENDAR_START_RANGE,
         ctz: "Asia/Seoul",
         hl: "ko",
         mode: mode,
